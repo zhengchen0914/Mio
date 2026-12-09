@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# PyInstaller
+build/
+dist/
+
+# SDK 原始压缩包与无关示例（dll/include/ipc/src 保留，运行与二次开发需要）
+vendor/Everything-SDK.zip
+vendor/everything-sdk/example/
+vendor/everything-sdk/vs/
+vendor/everything-sdk/lib/
+
+# 临时探针/输出
+probe_*.py
+design/comfy_out/
