@@ -5,7 +5,7 @@ a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
-    datas=[('vendor/everything-sdk/dll', 'vendor/everything-sdk/dll'), ('design/mio_icon.png', 'design'), ('design/assets', 'design/assets')],
+    datas=[('vendor/everything-sdk/dll', 'vendor/everything-sdk/dll'), ('vendor/everything-portable', 'vendor/everything-portable'), ('design/mio_icon.png', 'design'), ('design/assets', 'design/assets')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

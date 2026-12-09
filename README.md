@@ -21,12 +21,14 @@
 ```
 E:\filetool\
 ├── app.py                   # ★ 桌面软件主程序（PySide6 GUI）
+├── bootstrap.py             # 零配置引擎就绪（自动启动/内置便携版释放）
 ├── test_gui.py              # GUI 离屏冒烟测试（python test_gui.py）
 ├── everything.py            # SDK 的 ctypes 封装（核心模块，可直接 import 复用）
 ├── demo.py                  # 命令行示例
 ├── README.md
 └── vendor\
     ├── Everything-SDK.zip   # 官方 SDK 原始包（voidtools.com/Everything-SDK.zip）
+    ├── everything-portable\ # 内置便携版 Everything（零配置引擎，MIT 式许可）
     └── everything-sdk\      # 解压后的 SDK
         ├── dll\             # Everything32/64/ARM/ARM64.dll
         ├── include\         # Everything.h（API 声明）
@@ -69,7 +71,11 @@ python app.py
 
 ## 快速开始
 
-前提：**Everything 客户端必须在当前用户会话中运行**（托盘有图标）。
+**前提：无（零配置）。** Mio 自动让搜索引擎就绪：
+已安装 Everything → 自动启动客户端；未安装 → 释放内置便携版 Everything
+（MIT 式许可，版权见 `vendor/everything-portable/License.txt`）到
+`%LOCALAPPDATA%\Mio\everything`，以静默托盘配置运行。
+首次运行需建立索引（实测冷启动约 30 秒），之后毫秒级。
 
 ```powershell
 python demo.py "ext:pdf dm:today" --max 20 --sort date-modified-desc

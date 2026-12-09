@@ -67,6 +67,7 @@ from everything import (
     SORT_SIZE_ASCENDING,
     SORT_SIZE_DESCENDING,
 )
+import bootstrap
 
 PAGE_SIZE = 1000          # 每次查询/追加的条数
 DEBOUNCE_MS = 250         # 输入防抖
@@ -245,6 +246,7 @@ def apply_theme(app: QApplication) -> None:
 class SearchWorker(QThread):
     # seq, {"result": QueryResult|None, "error": Exception|None, "info": dict|None}
     query_done = Signal(int, object)
+    bootstrap_started = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -280,19 +282,35 @@ class SearchWorker(QThread):
                         return
                     seq, params = self._pending
                     self._pending = None
-                try:
-                    qr = self._ev.search(**params)
-                    info = {
-                        "version": self._ev.version(),
-                        "db_loaded": self._ev.is_db_loaded(),
-                        "machine": self._ev.target_machine(),
-                    }
-                    self.query_done.emit(seq, {"result": qr, "error": None, "info": info})
-                except Exception as e:
-                    self.query_done.emit(seq, {"result": None, "error": e, "info": None})
+                self.query_done.emit(seq, self._execute(params))
         finally:
             if self._ev is not None:
                 self._ev.cleanup()
+
+    def _execute(self, params: dict) -> dict:
+        try:
+            qr = self._ev.search(**params)
+        except EverythingError as e:
+            # 引擎未就绪：零配置自动拉起（安装版或内置便携版），再重试一次
+            if e.code == 2:
+                self.bootstrap_started.emit()
+                if bootstrap.ensure_ready():
+                    try:
+                        qr = self._ev.search(**params)
+                    except Exception as e2:
+                        return {"result": None, "error": e2, "info": None}
+                else:
+                    return {"result": None, "error": e, "info": None}
+            else:
+                return {"result": None, "error": e, "info": None}
+        except Exception as e:
+            return {"result": None, "error": e, "info": None}
+        info = {
+            "version": self._ev.version(),
+            "db_loaded": self._ev.is_db_loaded(),
+            "machine": self._ev.target_machine(),
+        }
+        return {"result": qr, "error": None, "info": info}
 
 
 # ---------------------------------------------------------------------------
@@ -401,6 +419,11 @@ class MainWindow(QMainWindow):
 
         self.worker = SearchWorker(self)
         self.worker.query_done.connect(self._on_query_done)
+        self.worker.bootstrap_started.connect(
+            lambda: self.statusBar().showMessage(
+                "正在准备搜索引擎（首次运行需建立索引，可能几十秒）…"
+            )
+        )
         self.worker.start()
 
         self._debounce = QTimer(self)
@@ -755,8 +778,8 @@ class MainWindow(QMainWindow):
         if err is not None:
             if isinstance(err, EverythingError) and err.code == 2:
                 self._show_banner(
-                    "Everything 客户端未运行（SDK 需要用户会话中的客户端窗口，仅服务不够）。"
-                    "可点击右侧按钮启动，或手动启动后重试。"
+                    "搜索引擎自动启动失败。请手动启动 Everything 后点重试，"
+                    "或检查 %LOCALAPPDATA%\\Mio\\everything 下的便携版引擎。"
                 )
                 self.btn_launch.setVisible(find_everything_exe() is not None)
             else:
@@ -965,7 +988,7 @@ def _selftest() -> int:
         lambda: loop.quit() if win.model.rowCount() > 0 or win.banner.isVisible() else None
     )
     timer.start()
-    QTimer.singleShot(20000, loop.quit)
+    QTimer.singleShot(90000, loop.quit)
     loop.exec()
     timer.stop()
     ok = win.model.rowCount() == 4 and not win.banner.isVisible()
