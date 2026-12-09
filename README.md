@@ -71,10 +71,10 @@ python app.py
 
 ## 快速开始
 
-**前提：无（零配置）。** Mio 自动让搜索引擎就绪：
-已安装 Everything → 自动启动客户端；未安装 → 释放内置便携版 Everything
-（MIT 式许可，版权见 `vendor/everything-portable/License.txt`）到
-`%LOCALAPPDATA%\Mio\everything`，以静默托盘配置运行。
+**前提：无（零配置）。** Mio 自动让搜索引擎就绪，全程不弹引擎窗口：
+已安装 Everything → 以官方 `-startup` 开关后台静默启动；未安装 → 释放内置便携版
+Everything（MIT 式许可，版权见 `vendor/everything-portable/License.txt`）到
+`%LOCALAPPDATA%\Mio\everything`，静默托盘配置 + `-startup` 运行。
 首次运行需建立索引（实测冷启动约 30 秒），之后毫秒级。
 
 ```powershell

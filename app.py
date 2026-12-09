@@ -824,7 +824,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "未找到 Everything", "请先安装 Everything（voidtools.com）。")
             return
         try:
-            subprocess.Popen([exe])
+            subprocess.Popen([exe, "-startup"])
             self.statusBar().showMessage("正在启动 Everything，3 秒后自动重试…")
             QTimer.singleShot(3000, lambda: self.do_search())
         except Exception as e:

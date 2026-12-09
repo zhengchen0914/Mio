@@ -2,10 +2,10 @@
 
 策略（按序）：
 1. SDK IPC 已通 → 直接就绪；
-2. 本机装过 Everything → 自动启动客户端（连接已有服务或自建索引）；
+2. 本机装过 Everything → 以 `-startup` 静默启动客户端（不弹窗口）；
 3. 没装过 → 释放内置便携版 Everything（MIT 式许可，见
    vendor/everything-portable/License.txt）到 %LOCALAPPDATA%\\Mio\\everything，
-   以静默托盘配置启动（minimized + minimize_to_tray + run_in_background）。
+   以静默托盘配置 + `-startup` 启动。
 
 MIO_FORCE_PORTABLE=1 可跳过第 2 步，强制走便携版（测试用）。
 """
@@ -94,7 +94,8 @@ def ensure_ready(timeout: float = 30.0) -> bool:
     if exe is None:
         return False
     try:
-        subprocess.Popen([exe], cwd=str(Path(exe).parent))
+        # -startup：后台运行，不显示任何搜索窗口（官方命令行开关，1.4 实测可用）
+        subprocess.Popen([exe, "-startup"], cwd=str(Path(exe).parent))
     except OSError:
         return False
     deadline = time.monotonic() + timeout
